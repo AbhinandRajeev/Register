@@ -80,7 +80,7 @@
 
         <script>
             function addEmployee() {
-                const employeeDetails = {
+                const employee = {
                     id: employeeId.value,
                     name: employeeName.value,
                     address: employeeAddress.value,
@@ -89,53 +89,44 @@
                     salary: employeeSalary.value
                 }
 
-                if (employeeDetails.name == "" || employeeDetails.id == "" || employeeDetails.address == "" || employeeDetails.designation == "" || employeeDetails.experience == "" || employeeDetails.salary == "") {
+                if (employee.name == "" || employee.id == "" || employee.address == "" || employee.designation == "" || employee.experience == "" || employee.salary == "") {
                     alert("Please fill the form")
                 }
 
-                let employeeList = JSON.parse(localStorage.getItem('employeeList')) || [];
+                else {
+                    if (employee.id in localStorage) {
+                        alert("Employee already exists")
+                    }
+                    else {
+                        localStorage.setItem(employee.id, JSON.stringify(employee))
+                        alert("Employee added successfully")
+                    }
 
-                let exists = employeeList.some(emp => emp.id === employeeDetails.id);
-
-                if (exists) {
-                    alert("Employee already exists");
-                } else {
-                    // Add new employee
-                    employeeList.push(employeeDetails);
-                    localStorage.setItem('employeeList', JSON.stringify(employeeList));
-                    alert("Employee added successfully!");
-
-                    document.querySelector("form").reset();
                 }
             }
 
             function searchEmployee() {
                 event.preventDefault();
-
-                let searchValue = searchId.value
-                let employeeList = JSON.parse(localStorage.getItem("employeeList")) || [];
-
-                // Find employee
-                let found = employeeList.find(emp => emp.id === searchValue);
-
-                if (found) {
-                    result.innerHTML = `
-                <div class="p-4 bg-white shadow rounded-lg mt-4">
-                    <p><b>ID:</b> ${found.id}</p>
-                    <p><b>Name:</b> ${found.name}</p>
-                    <p><b>Address:</b> ${found.address}</p>
-                    <p><b>Designation:</b> ${found.designation}</p>
-                    <p><b>Experience:</b> ${found.experience}</p>
-                    <p><b>Salary:</b> ${found.salary}</p>
-                </div>
-            `
-                }
-                else {
-                    result.innerHTML = `<p class="text-red-500 mt-4">Employee not found</p>`;
+                let searchKey = searchId.value
+                console.log(searchKey)
+                if (searchKey in localStorage) {
+                    let empDetails = JSON.parse(localStorage.getItem(searchKey))
+                    console.log(empDetails)
+                    document.getElementById("result").innerHTML = `
+                    <div class="p-4 bg-white shadow rounded-lg mt-4">
+                        <p><b>ID:</b> ${empDetails.id}</p>
+                        <p><b>Name:</b> ${empDetails.name}</p>
+                        <p><b>Address:</b> ${empDetails.address}</p>
+                        <p><b>Designation:</b> ${empDetails.designation}</p>
+                        <p><b>Experience:</b> ${empDetails.experience}</p>
+                        <p><b>Salary:</b> ${empDetails.salary}</p>
+                    </div>`;
+                } else {
+                    document.getElementById("result").innerHTML = `
+                    <p class="text-red-600 mt-4">No employee found with ID: ${searchKey}</p>`;
                 }
             }
-
-            function logout(){
+            function logout() {
                 window.location.href = 'login.html'
             }
         </script>
